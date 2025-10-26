@@ -1,0 +1,96 @@
+# ======================================================
+#  HSM200 OFFICE – Smart Color Automations
+# ======================================================
+
+# 🔴 Fire / CO Alert
+- id: hsm200_office_alert_red
+  alias: "HSM200 Office Alert - Fire or CO"
+  description: "Turn red for smoke or CO alarms, then reset after 5 min."
+  trigger:
+    - platform: state
+      entity_id:
+        - binary_sensor.smoke_office
+        - binary_sensor.co_office
+      to: "on"
+  action:
+    - service: zwave_js.set_config_parameter
+      target:
+        device_id: sensor.hsm200_office
+      data:
+        parameter: 80
+        value: 70  # red
+    - delay: "00:05:00"
+    - service: zwave_js.set_config_parameter
+      target:
+        device_id: sensor.hsm200_office
+      data:
+        parameter: 80
+        value: 35  # restore green
+  mode: restart
+
+# 🟡 Motion – Temporary Yellow
+- id: hsm200_office_motion_yellow
+  alias: "HSM200 Office Motion - Yellow"
+  description: "Turn yellow when motion detected, then restore green after 5 s."
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.office_motion
+      to: "on"
+  action:
+    - service: zwave_js.set_config_parameter
+      target:
+        device_id: sensor.hsm200_office
+      data:
+        parameter: 80
+        value: 60  # yellow
+    - delay: "00:00:05"
+    - service: zwave_js.set_config_parameter
+      target:
+        device_id: sensor.hsm200_office
+      data:
+        parameter: 80
+        value: 35  # restore green
+  mode: restart
+
+# 🔵 Evening / Cloudy
+- id: hsm200_office_evening_blue
+  alias: "HSM200 Office Evening / Cloudy - Blue"
+  description: "Turn blue automatically after 4 PM or when cloudy."
+  trigger:
+    - platform: time
+      at: "16:00:00"
+    - platform: state
+      entity_id: weather.home
+      to: "cloudy"
+  action:
+    - service: zwave_js.set_config_parameter
+      target:
+        device_id: sensor.hsm200_office
+      data:
+        parameter: 80
+        value: 10  # blue
+  mode: restart
+
+# 🟢 Normal Temperature (60–80°F)
+- id: hsm200_office_normal_green
+  alias: "HSM200 Office Normal - Green"
+  description: "Show green when temperature is normal and no motion."
+  trigger:
+    - platform: time_pattern
+      minutes: "/15"
+  condition:
+    - condition: numeric_state
+      entity_id: sensor.office_temperature
+      above: 60
+      below: 80
+    - condition: state
+      entity_id: binary_sensor.office_motion
+      state: "off"
+  action:
+    - service: zwave_js.set_config_parameter
+      target:
+        device_id: sensor.hsm200_office
+      data:
+        parameter: 80
+        value: 35  # green
+  mode: restart

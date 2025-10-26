@@ -1,0 +1,14 @@
+{
+  "node_id": 12,
+  "device_name": "HSM200 Office",
+  "manufacturer": "HomeSeer",
+  "model": "HSM200 Multi-Sensor",
+  "entities": {
+    "binary_sensor.office_motion": "Motion Sensor",
+    "sensor.office_temperature": "Temperature",
+    "sensor.office_illuminance": "Illuminance",
+    "sensor.hsm200_office": "LED Indicator"
+  },
+  "zwave_js_version": "0.3.4",
+  "notes": "This file documents entity mapping for cloning or migrating the HSM200 setup."
+}
